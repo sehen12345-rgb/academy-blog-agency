@@ -1,0 +1,202 @@
+/* =====================================================
+   학원 블로그 대행 관리 시스템 — 글로벌 스타일시트
+   ===================================================== */
+
+QMainWindow, QWidget {
+    background-color: #F5F7FA;
+    color: #1A1A1A;
+    font-family: "맑은 고딕", "Noto Sans KR", sans-serif;
+    font-size: 13px;
+}
+
+/* ── 카드 배경 ── */
+QFrame, QGroupBox {
+    background-color: #FFFFFF;
+}
+
+/* ── 버튼 ── */
+QPushButton {
+    background-color: #03C75A;
+    color: #FFFFFF;
+    border: none;
+    border-radius: 5px;
+    padding: 7px 18px;
+    font-size: 13px;
+    font-weight: bold;
+}
+QPushButton:hover    { background-color: #02B350; }
+QPushButton:pressed  { background-color: #019940; }
+QPushButton:disabled { background-color: #BDBDBD; color: #FFF; }
+
+QPushButton#btnSecondary {
+    background-color: #FFFFFF;
+    color: #1A1A1A;
+    border: 1px solid #D1D5DB;
+}
+QPushButton#btnSecondary:hover {
+    background-color: #F0FBF5;
+    border-color: #03C75A;
+    color: #03C75A;
+}
+
+QPushButton#btnDanger {
+    background-color: #FFFFFF;
+    color: #D0021B;
+    border: 1px solid #D0021B;
+}
+QPushButton#btnDanger:hover { background-color: #FFF0F0; }
+
+QPushButton#btnCancel {
+    background-color: #FFFFFF;
+    color: #666;
+    border: 1px solid #D1D5DB;
+}
+QPushButton#btnCancel:hover { background-color: #F5F5F5; }
+
+/* ── 입력 필드 ── */
+QLineEdit, QTextEdit, QPlainTextEdit {
+    background-color: #FFFFFF;
+    border: 1px solid #D1D5DB;
+    border-radius: 5px;
+    padding: 6px 10px;
+    font-size: 13px;
+    selection-background-color: #C3EDD8;
+}
+QLineEdit:focus, QTextEdit:focus, QPlainTextEdit:focus {
+    border-color: #03C75A;
+    background-color: #FAFFFE;
+}
+QLineEdit:read-only, QTextEdit:read-only {
+    background-color: #F7F8FA;
+    color: #555;
+}
+
+/* ── 콤보박스 ── */
+QComboBox {
+    background-color: #FFFFFF;
+    border: 1px solid #D1D5DB;
+    border-radius: 5px;
+    padding: 6px 10px;
+    font-size: 13px;
+    min-width: 140px;
+}
+QComboBox:focus { border-color: #03C75A; }
+QComboBox::drop-down { border: none; width: 22px; }
+QComboBox QAbstractItemView {
+    background: #FFF;
+    border: 1px solid #D1D5DB;
+    selection-background-color: #EEFAF3;
+    selection-color: #03C75A;
+}
+
+/* ── 날짜 선택 ── */
+QDateEdit {
+    background-color: #FFFFFF;
+    border: 1px solid #D1D5DB;
+    border-radius: 5px;
+    padding: 6px 10px;
+    font-size: 13px;
+}
+QDateEdit:focus { border-color: #03C75A; }
+
+/* ── 테이블 ── */
+QTableWidget {
+    background-color: #FFFFFF;
+    border: 1px solid #E5E7EB;
+    border-radius: 6px;
+    gridline-color: transparent;
+    selection-background-color: #EEF9F3;
+    selection-color: #1A1A1A;
+    alternate-background-color: #F9FAFB;
+}
+QHeaderView::section {
+    background-color: #F3F4F6;
+    color: #374151;
+    border: none;
+    border-bottom: 1px solid #E5E7EB;
+    padding: 8px 10px;
+    font-weight: bold;
+    font-size: 12px;
+}
+QTableWidget::item { padding: 6px 10px; }
+QTableWidget::item:selected {
+    background-color: #EEF9F3;
+    color: #1A1A1A;
+}
+
+/* ── 스크롤바 ── */
+QScrollBar:vertical {
+    background: #F3F4F6;
+    width: 7px;
+    border-radius: 3px;
+}
+QScrollBar::handle:vertical {
+    background: #CBD5E1;
+    border-radius: 3px;
+    min-height: 24px;
+}
+QScrollBar::handle:vertical:hover { background: #03C75A; }
+QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical { height: 0; }
+
+QScrollBar:horizontal {
+    background: #F3F4F6;
+    height: 7px;
+    border-radius: 3px;
+}
+QScrollBar::handle:horizontal {
+    background: #CBD5E1;
+    border-radius: 3px;
+    min-width: 24px;
+}
+
+/* ── 스플리터 ── */
+QSplitter::handle { background-color: #E5E7EB; width: 1px; }
+
+/* ── 상태바 ── */
+QStatusBar {
+    background: #F3F4F6;
+    border-top: 1px solid #E5E7EB;
+    color: #6B7280;
+    font-size: 12px;
+}
+
+/* ── 다이얼로그 ── */
+QDialog {
+    background: #FFFFFF;
+}
+QDialogButtonBox > QPushButton {
+    min-width: 80px;
+}
+
+/* ── 폼 레이아웃 라벨 ── */
+QFormLayout QLabel {
+    font-size: 12px;
+    color: #374151;
+    font-weight: bold;
+}
+
+/* ── 스핀박스 ── */
+QSpinBox {
+    background: #FFF;
+    border: 1px solid #D1D5DB;
+    border-radius: 5px;
+    padding: 5px 8px;
+}
+QSpinBox:focus { border-color: #03C75A; }
+
+/* ── 툴팁 ── */
+QToolTip {
+    background: #1A1F2E;
+    color: #FFF;
+    border: 1px solid #3D4A63;
+    border-radius: 4px;
+    padding: 4px 8px;
+    font-size: 12px;
+}
+
+/* ── 캘린더 ── */
+QCalendarWidget QWidget { background: #FFF; color: #1A1A1A; }
+QCalendarWidget QAbstractItemView:enabled {
+    selection-background-color: #03C75A;
+    selection-color: #FFF;
+}

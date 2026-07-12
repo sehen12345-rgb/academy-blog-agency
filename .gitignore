@@ -1,0 +1,26 @@
+# 환경변수
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+dist/
+build/
+*.egg-info/
+
+# PyInstaller
+*.spec
+
+# DB (개인 업무 데이터)
+data/agency.db
+data/cookies/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db

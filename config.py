@@ -15,6 +15,11 @@ COOKIES_DIR.mkdir(parents=True, exist_ok=True)
 ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY", "")
 CLAUDE_MODEL = "claude-sonnet-4-6"
 
+# 네이버 검색광고 API (키워드 분석용)
+NAVER_AD_API_KEY     = os.getenv("NAVER_AD_API_KEY", "")
+NAVER_AD_SECRET_KEY  = os.getenv("NAVER_AD_SECRET_KEY", "")
+NAVER_AD_CUSTOMER_ID = os.getenv("NAVER_AD_CUSTOMER_ID", "")
+
 WINDOW_TITLE = "학원 블로그 대행 관리 시스템"
 WINDOW_MIN_WIDTH = 1100
 WINDOW_MIN_HEIGHT = 700

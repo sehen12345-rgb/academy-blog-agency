@@ -19,6 +19,7 @@ from ui.order_form      import OrderForm
 from ui.post_preview    import PostPreview
 from ui.client_manager  import ClientManager
 from ui.account_manager import AccountManager
+from ui.keyword_tool    import KeywordTool
 from ui.settings_page   import SettingsPage
 
 import database as db
@@ -59,14 +60,16 @@ class MainWindow(QMainWindow):
         self._order_list   = OrderList()
         self._client_mgr   = ClientManager()
         self._account_mgr  = AccountManager()
+        self._keyword_tool = KeywordTool()
         self._settings     = SettingsPage()
 
-        self._stack.addWidget(self._dashboard)    # 0
-        self._stack.addWidget(self._order_list)   # 1
-        self._stack.addWidget(self._client_mgr)   # 2
-        self._stack.addWidget(self._account_mgr)  # 3
-        self._stack.addWidget(self._settings)     # 4
-        # 5+ : order_form, post_preview (동적 생성)
+        self._stack.addWidget(self._dashboard)     # 0
+        self._stack.addWidget(self._order_list)    # 1
+        self._stack.addWidget(self._client_mgr)    # 2
+        self._stack.addWidget(self._account_mgr)   # 3
+        self._stack.addWidget(self._keyword_tool)  # 4
+        self._stack.addWidget(self._settings)      # 5
+        # 6+ : order_form, post_preview (동적 생성)
 
         # 시그널 연결
         self._order_list.open_order.connect(self._open_order_form)
@@ -111,6 +114,7 @@ class MainWindow(QMainWindow):
             ("orders",     "📋",  "주문서"),
             ("clients",    "🏫",  "클라이언트"),
             ("accounts",   "👤",  "계정 관리"),
+            ("keywords",   "🔍",  "키워드 분석"),
             ("settings",   "⚙️",  "설정"),
         ]
 
@@ -167,7 +171,8 @@ class MainWindow(QMainWindow):
             "orders":    1,
             "clients":   2,
             "accounts":  3,
-            "settings":  4,
+            "keywords":  4,
+            "settings":  5,
         }
 
         if key in page_map:
@@ -208,8 +213,8 @@ class MainWindow(QMainWindow):
         self._open_post_preview(order_id)
 
     def _remove_dynamic_pages(self):
-        """5번 이후 동적으로 추가된 페이지 제거."""
-        while self._stack.count() > 5:
+        """6번 이후 동적으로 추가된 페이지 제거."""
+        while self._stack.count() > 6:
             widget = self._stack.widget(5)
             self._stack.removeWidget(widget)
             widget.deleteLater()

@@ -46,13 +46,14 @@ python main.py
 ```
 academy-blog-agency/
 ├── main.py                      # 앱 엔트리포인트
-├── config.py                    # 설정/상수/경로
-├── database.py                  # SQLite DB 관리 (클라이언트/주문/계정/포스트)
+├── config.py                    # 설정/상수/경로 (Claude + 네이버 AD API)
+├── database.py                  # SQLite DB 관리 (클라이언트/주문/계정/포스트/키워드)
 │
 ├── core/
 │   ├── claude_client.py         # Claude API 스트리밍 (QThread)
 │   ├── prompt_templates.py      # 배포종류별 학원 특화 프롬프트
-│   └── naver_publisher.py       # Selenium 네이버 블로그 자동 발행
+│   ├── naver_publisher.py       # Selenium 네이버 블로그 자동 발행
+│   └── naver_keyword.py         # 네이버 검색광고 API 키워드 분석 (QThread)
 │
 ├── ui/
 │   ├── main_window.py           # 메인 윈도우 (사이드바 + 스택 위젯)
@@ -62,7 +63,8 @@ academy-blog-agency/
 │   ├── post_preview.py          # AI 글 생성 미리보기 + 발행
 │   ├── client_manager.py        # 클라이언트(학원) 관리
 │   ├── account_manager.py       # 네이버 계정 관리
-│   ├── settings_page.py         # 설정
+│   ├── keyword_tool.py          # 키워드 분석 (검색량/경쟁도 조회)
+│   ├── settings_page.py         # 설정 (Claude + 네이버 AD API 키)
 │   └── widgets.py               # 공용 커스텀 위젯
 │
 ├── assets/
@@ -192,8 +194,8 @@ posts    — 생성된 글 (본문, 발행 URL, 발행 상태)
 - [ ] PyInstaller .exe 빌드
 - [ ] README 최종 정리
 
-### Phase 6 — 고도화 (예정)
-- [ ] 네이버 키워드 검색량 조회 (월간 검색량 기반 키워드 추천)
+### Phase 6 — 고도화 (진행 중)
+- [x] 네이버 키워드 검색량 조회 (월간 검색량 기반 키워드 추천)
 - [ ] 월별 클라이언트 리포트 자동 생성 (PDF/HTML)
 - [ ] 이미지 자동 수집 (Unsplash/Pixabay API 연동)
 - [ ] 포스팅 일정 캘린더 뷰 (주 3회 자동 스케줄링)
@@ -218,17 +220,20 @@ posts    — 생성된 글 (본문, 발행 URL, 발행 상태)
 - [x] `ui/order_form.py` — 주문서 작성 폼 (배포종류 카드 선택, 키워드, 요청사항)
 - [x] `ui/order_list.py` — 주문서 목록 + 검색/상태 필터 + 글 생성 버튼
 - [x] `ui/post_preview.py` — AI 글 생성 미리보기 + 발행 + HTML 복사
-- [x] `ui/settings_page.py` — API 키 설정
+- [x] `ui/settings_page.py` — API 키 설정 (Claude + 네이버 검색광고 API)
 - [x] `ui/main_window.py` — 메인 윈도우 (다크 사이드바 + 스택 위젯 네비게이션)
+- [x] `core/naver_keyword.py` — 네이버 검색광고 API 클라이언트 (HMAC 서명, KeywordThread)
+- [x] `ui/keyword_tool.py` — 키워드 분석 페이지 (검색량/경쟁도 테이블, 추천 표시, DB 저장)
 - [x] `assets/style.qss` — 전역 스타일시트 (프리미엄 그린/화이트 테마)
 - [x] `main.py` — 앱 엔트리포인트
 
 ### 추가 예정 (Planned)
 - PyInstaller `.exe` 단독 빌드 (Phase 5)
-- 네이버 키워드 리서치, 리포트 생성, 이미지 관리, 캘린더 뷰 (Phase 6)
+- 월별 리포트 생성, 이미지 관리, 캘린더 뷰 (Phase 6 나머지)
 
 ### 수정/변경 이력
 | 날짜 | 내용 |
 |------|------|
 | 2026-07-12 | 프로젝트 신규 설계 및 Phase 1~4 구현 완료 (학원 대행 특화 전면 재설계) |
 | 2026-08-29 | Phase 6 고도화 계획 추가, 문서 업데이트 |
+| 2026-08-29 | **[Phase 6-1]** 키워드 분석 탭 구현 — 네이버 검색광고 API 연동, 월간 검색량/경쟁도 조회, DB 기록 저장 |

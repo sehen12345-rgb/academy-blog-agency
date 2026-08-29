@@ -60,6 +60,15 @@ CREATE TABLE IF NOT EXISTS posts (
     status         TEXT DEFAULT 'draft',
     created_at     TEXT DEFAULT CURRENT_TIMESTAMP
 );
+
+CREATE TABLE IF NOT EXISTS keyword_searches (
+    id              INTEGER PRIMARY KEY AUTOINCREMENT,
+    keyword         TEXT NOT NULL,
+    pc_monthly      INTEGER DEFAULT 0,
+    mobile_monthly  INTEGER DEFAULT 0,
+    competition     TEXT,
+    searched_at     TEXT DEFAULT CURRENT_TIMESTAMP
+);
 """
 
 
@@ -302,3 +311,32 @@ def get_stats() -> dict:
         "total_clients": total_clients,
         "monthly_published": monthly,
     }
+
+
+# ── Keyword Searches ──────────────────────────────────────────────
+
+def save_keyword_stats(stats: list) -> None:
+    """KeywordStat 리스트를 DB에 저장."""
+    with get_conn() as conn:
+        for s in stats:
+            conn.execute(
+                """INSERT INTO keyword_searches
+                   (keyword, pc_monthly, mobile_monthly, competition)
+                   VALUES (?,?,?,?)""",
+                (s.keyword, s.pc_monthly, s.mobile_monthly, s.competition),
+            )
+
+
+def get_recent_keywords(limit: int = 100) -> list[dict]:
+    with get_conn() as conn:
+        rows = conn.execute(
+            """SELECT * FROM keyword_searches
+               ORDER BY searched_at DESC LIMIT ?""",
+            (limit,)
+        ).fetchall()
+    return [dict(r) for r in rows]
+
+
+def delete_keyword(keyword_id: int):
+    with get_conn() as conn:
+        conn.execute("DELETE FROM keyword_searches WHERE id=?", (keyword_id,))

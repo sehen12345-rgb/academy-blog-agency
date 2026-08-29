@@ -192,6 +192,14 @@ posts    — 생성된 글 (본문, 발행 URL, 발행 상태)
 - [ ] PyInstaller .exe 빌드
 - [ ] README 최종 정리
 
+### Phase 6 — 고도화 (예정)
+- [ ] 네이버 키워드 검색량 조회 (월간 검색량 기반 키워드 추천)
+- [ ] 월별 클라이언트 리포트 자동 생성 (PDF/HTML)
+- [ ] 이미지 자동 수집 (Unsplash/Pixabay API 연동)
+- [ ] 포스팅 일정 캘린더 뷰 (주 3회 자동 스케줄링)
+- [ ] 클라이언트별 발행 URL 목록 내보내기 (Excel)
+- [ ] 글 품질 자가 검사 (키워드 밀도, 글자 수, 가독성 점수)
+
 ---
 
 ## 완성 현황
@@ -199,7 +207,7 @@ posts    — 생성된 글 (본문, 발행 URL, 발행 상태)
 ### 완료 (Done)
 - [x] 프로젝트 설계 및 문서화
 - [x] `config.py` — 설정/상수 (배포종류 6종, 학원종류, 주문상태, 타겟독자)
-- [x] `database.py` — SQLite CRUD (clients / naver_accounts / orders / posts / stats)
+- [x] `database.py` — SQLite CRUD (clients / naver_accounts / orders / posts)
 - [x] `core/prompt_templates.py` — 학원 특화 배포종류별 고퀄리티 프롬프트 (6종)
 - [x] `core/claude_client.py` — Claude API 스트리밍 (QThread, prompt caching)
 - [x] `core/naver_publisher.py` — Selenium 자동 발행 + 쿠키 저장 스레드
@@ -216,14 +224,11 @@ posts    — 생성된 글 (본문, 발행 URL, 발행 상태)
 - [x] `main.py` — 앱 엔트리포인트
 
 ### 추가 예정 (Planned)
-- PyInstaller `.exe` 단독 빌드
+- PyInstaller `.exe` 단독 빌드 (Phase 5)
+- 네이버 키워드 리서치, 리포트 생성, 이미지 관리, 캘린더 뷰 (Phase 6)
 
 ### 수정/변경 이력
 | 날짜 | 내용 |
 |------|------|
-| 2026-07-12 | 전체 설계 및 Phase 1~4 구현 완료 (학원 대행 특화 전면 재설계) |
-
-### 수정/변경 이력
-| 날짜 | 내용 |
-|------|------|
-| 2026-07-12 | 프로젝트 신규 설계 (학원 대행 특화 전면 재설계) |
+| 2026-07-12 | 프로젝트 신규 설계 및 Phase 1~4 구현 완료 (학원 대행 특화 전면 재설계) |
+| 2026-08-29 | Phase 6 고도화 계획 추가, 문서 업데이트 |

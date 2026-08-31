@@ -20,6 +20,7 @@ from ui.post_preview    import PostPreview
 from ui.client_manager  import ClientManager
 from ui.account_manager import AccountManager
 from ui.keyword_tool    import KeywordTool
+from ui.image_tool      import ImageTool
 from ui.report_page     import ReportPage
 from ui.settings_page   import SettingsPage
 
@@ -62,6 +63,7 @@ class MainWindow(QMainWindow):
         self._client_mgr   = ClientManager()
         self._account_mgr  = AccountManager()
         self._keyword_tool = KeywordTool()
+        self._image_tool   = ImageTool()
         self._report_page  = ReportPage()
         self._settings     = SettingsPage()
 
@@ -70,9 +72,10 @@ class MainWindow(QMainWindow):
         self._stack.addWidget(self._client_mgr)    # 2
         self._stack.addWidget(self._account_mgr)   # 3
         self._stack.addWidget(self._keyword_tool)  # 4
-        self._stack.addWidget(self._report_page)   # 5
-        self._stack.addWidget(self._settings)      # 6
-        # 7+ : order_form, post_preview (동적 생성)
+        self._stack.addWidget(self._image_tool)    # 5
+        self._stack.addWidget(self._report_page)   # 6
+        self._stack.addWidget(self._settings)      # 7
+        # 8+ : order_form, post_preview (동적 생성)
 
         # 시그널 연결
         self._order_list.open_order.connect(self._open_order_form)
@@ -118,6 +121,7 @@ class MainWindow(QMainWindow):
             ("clients",    "🏫",  "클라이언트"),
             ("accounts",   "👤",  "계정 관리"),
             ("keywords",   "🔍",  "키워드 분석"),
+            ("images",     "🖼️",  "이미지 수집"),
             ("report",     "📄",  "월별 리포트"),
             ("settings",   "⚙️",  "설정"),
         ]
@@ -176,8 +180,9 @@ class MainWindow(QMainWindow):
             "clients":   2,
             "accounts":  3,
             "keywords":  4,
-            "report":    5,
-            "settings":  6,
+            "images":    5,
+            "report":    6,
+            "settings":  7,
         }
 
         if key in page_map:
@@ -218,8 +223,8 @@ class MainWindow(QMainWindow):
         self._open_post_preview(order_id)
 
     def _remove_dynamic_pages(self):
-        """7번 이후 동적으로 추가된 페이지 제거."""
-        while self._stack.count() > 7:
+        """8번 이후 동적으로 추가된 페이지 제거."""
+        while self._stack.count() > 8:
             widget = self._stack.widget(5)
             self._stack.removeWidget(widget)
             widget.deleteLater()

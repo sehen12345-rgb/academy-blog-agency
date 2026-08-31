@@ -96,6 +96,38 @@ class SettingsPage(QWidget):
         root.addLayout(naver_save_row)
 
         root.addWidget(HLine())
+        root.addWidget(SectionTitle("이미지 수집 API 설정 (선택)"))
+
+        img_desc = QLabel(
+            "Unsplash 또는 Pixabay API 키가 있으면 키워드 기반 이미지 자동 수집이 가능합니다.\n"
+            "Unsplash: https://unsplash.com/developers  |  Pixabay: https://pixabay.com/api/docs/"
+        )
+        img_desc.setStyleSheet("font-size:12px; color:#888; line-height:1.6;")
+        root.addWidget(img_desc)
+
+        img_form = QFormLayout()
+        img_form.setSpacing(12)
+
+        self.f_unsplash_key = QLineEdit()
+        self.f_unsplash_key.setPlaceholderText("Unsplash Access Key")
+        self.f_unsplash_key.setEchoMode(QLineEdit.EchoMode.Password)
+        img_form.addRow(QLabel("Unsplash API Key:"), self.f_unsplash_key)
+
+        self.f_pixabay_key = QLineEdit()
+        self.f_pixabay_key.setPlaceholderText("Pixabay API Key")
+        self.f_pixabay_key.setEchoMode(QLineEdit.EchoMode.Password)
+        img_form.addRow(QLabel("Pixabay API Key:"), self.f_pixabay_key)
+
+        root.addLayout(img_form)
+
+        img_save_row = QHBoxLayout()
+        self.btn_img_save = QPushButton("이미지 API 저장")
+        self.btn_img_save.clicked.connect(self._save_image_keys)
+        img_save_row.addWidget(self.btn_img_save)
+        img_save_row.addStretch()
+        root.addLayout(img_save_row)
+
+        root.addWidget(HLine())
         root.addWidget(SectionTitle("정보"))
 
         info = QLabel(
@@ -119,6 +151,8 @@ class SettingsPage(QWidget):
             self.f_naver_api_key.setText(env.get("NAVER_AD_API_KEY", ""))
             self.f_naver_secret.setText(env.get("NAVER_AD_SECRET_KEY", ""))
             self.f_naver_customer.setText(env.get("NAVER_AD_CUSTOMER_ID", ""))
+            self.f_unsplash_key.setText(env.get("UNSPLASH_API_KEY", ""))
+            self.f_pixabay_key.setText(env.get("PIXABAY_API_KEY", ""))
 
     def _save(self):
         self._write_env()
@@ -132,12 +166,18 @@ class SettingsPage(QWidget):
         os.environ["NAVER_AD_CUSTOMER_ID"] = self.f_naver_customer.text().strip()
         QMessageBox.information(self, "저장 완료", "네이버 API 키가 저장됐습니다.\n앱을 재시작하면 적용됩니다.")
 
+    def _save_image_keys(self):
+        self._write_env()
+        QMessageBox.information(self, "저장 완료", "이미지 API 키가 저장됐습니다.")
+
     def _write_env(self):
         lines = [
             f"ANTHROPIC_API_KEY={self.f_api_key.text().strip()}",
             f"NAVER_AD_API_KEY={self.f_naver_api_key.text().strip()}",
             f"NAVER_AD_SECRET_KEY={self.f_naver_secret.text().strip()}",
             f"NAVER_AD_CUSTOMER_ID={self.f_naver_customer.text().strip()}",
+            f"UNSPLASH_API_KEY={self.f_unsplash_key.text().strip()}",
+            f"PIXABAY_API_KEY={self.f_pixabay_key.text().strip()}",
         ]
         ENV_FILE.write_text("\n".join(lines) + "\n", encoding="utf-8")
 

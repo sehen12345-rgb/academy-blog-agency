@@ -2,15 +2,20 @@
 order_list.py — 주문서 목록 + 상태 필터
 """
 
+import os
+from datetime import datetime
+from pathlib import Path
+
 from PyQt6.QtCore import Qt, pyqtSignal
 from PyQt6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton,
     QTableWidget, QTableWidgetItem, QHeaderView, QComboBox,
-    QLineEdit, QMessageBox,
+    QLineEdit, QMessageBox, QFileDialog,
 )
 
 import database as db
 from config import ORDER_STATUS
+from core.excel_exporter import export_published_urls
 from ui.widgets import SectionTitle, StatusBadge
 
 
@@ -36,6 +41,17 @@ class OrderList(QWidget):
         title.setStyleSheet("font-size:22px; font-weight:bold;")
         hdr.addWidget(title)
         hdr.addStretch()
+
+        btn_excel = QPushButton("📊 엑셀 내보내기")
+        btn_excel.setFixedHeight(32)
+        btn_excel.setStyleSheet(
+            "QPushButton { background:#1A1F2E; color:white; border:none;"
+            " border-radius:6px; font-size:12px; padding:0 14px; }"
+            "QPushButton:hover { background:#2D3446; }"
+        )
+        btn_excel.clicked.connect(self._export_excel)
+        hdr.addWidget(btn_excel)
+
         self.btn_new = QPushButton("+ 새 주문서")
         self.btn_new.clicked.connect(lambda: self.open_order.emit(0))
         hdr.addWidget(self.btn_new)
@@ -156,6 +172,33 @@ class OrderList(QWidget):
                  query in (o.get("campaign_name") or "").lower() or
                  query in (o.get("academy_name") or "").lower())
         ]
+
+    def _export_excel(self):
+        from config import BASE_DIR
+        default_name = f"발행URL목록_{datetime.now().strftime('%Y%m%d')}.xlsx"
+        output_path, _ = QFileDialog.getSaveFileName(
+            self, "엑셀 파일 저장", str(BASE_DIR / "data" / default_name),
+            "Excel 파일 (*.xlsx)"
+        )
+        if not output_path:
+            return
+
+        orders = db.get_all_orders()
+        if not orders:
+            QMessageBox.information(self, "내보내기", "주문서가 없습니다.")
+            return
+
+        try:
+            export_published_urls(orders, output_path)
+            reply = QMessageBox.information(
+                self, "내보내기 완료",
+                f"엑셀 파일이 저장됐습니다:\n{output_path}\n\n파일을 열까요?",
+                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+            )
+            if reply == QMessageBox.StandardButton.Yes:
+                os.startfile(output_path)
+        except Exception as e:
+            QMessageBox.warning(self, "오류", f"내보내기 실패:\n{e}")
 
     def _delete(self, order_id: int):
         reply = QMessageBox.question(

@@ -340,3 +340,65 @@ def get_recent_keywords(limit: int = 100) -> list[dict]:
 def delete_keyword(keyword_id: int):
     with get_conn() as conn:
         conn.execute("DELETE FROM keyword_searches WHERE id=?", (keyword_id,))
+
+
+# ── Monthly Report ────────────────────────────────────────────────
+
+def get_monthly_report_data(year: int, month: int) -> dict:
+    """연/월 기준 클라이언트별 발행 현황 집계."""
+    period = f"{year:04d}-{month:02d}"
+
+    with get_conn() as conn:
+        # 해당 월 발행 완료된 주문 전체
+        rows = conn.execute(
+            """SELECT o.id, o.campaign_name, o.post_type, o.primary_keyword,
+                      o.client_id, o.created_at,
+                      c.academy_name, c.academy_type, c.location, c.contact,
+                      p.published_url, p.published_at
+               FROM orders o
+               LEFT JOIN clients c ON o.client_id = c.id
+               LEFT JOIN posts p   ON p.order_id  = o.id AND p.status = 'published'
+               WHERE o.status = 'published'
+                 AND o.created_at LIKE ?
+               ORDER BY c.academy_name, p.published_at""",
+            (f"{period}%",)
+        ).fetchall()
+
+        total_orders = conn.execute("SELECT COUNT(*) FROM orders WHERE created_at LIKE ?",
+                                    (f"{period}%",)).fetchone()[0]
+        total_clients = conn.execute("SELECT COUNT(*) FROM clients").fetchone()[0]
+
+    # 클라이언트별 집계
+    client_map: dict[int, dict] = {}
+    for r in rows:
+        cid = r["client_id"] or 0
+        if cid not in client_map:
+            client_map[cid] = {
+                "academy_name":    r["academy_name"] or "(미지정)",
+                "academy_type":    r["academy_type"] or "",
+                "location":        r["location"] or "",
+                "contact":         r["contact"] or "",
+                "published_count": 0,
+                "post_type_stats": {},
+                "posts":           [],
+            }
+        cl = client_map[cid]
+        cl["published_count"] += 1
+        pt = r["post_type"] or "기타"
+        cl["post_type_stats"][pt] = cl["post_type_stats"].get(pt, 0) + 1
+        cl["posts"].append({
+            "campaign_name":   r["campaign_name"] or "",
+            "post_type":       r["post_type"] or "",
+            "primary_keyword": r["primary_keyword"] or "",
+            "published_url":   r["published_url"] or "",
+            "published_at":    r["published_at"] or "",
+        })
+
+    return {
+        "summary": {
+            "total_published": len(rows),
+            "total_clients":   total_clients,
+            "total_orders":    total_orders,
+        },
+        "clients": list(client_map.values()),
+    }

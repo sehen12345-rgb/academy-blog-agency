@@ -21,6 +21,7 @@ from ui.client_manager  import ClientManager
 from ui.account_manager import AccountManager
 from ui.keyword_tool    import KeywordTool
 from ui.image_tool      import ImageTool
+from ui.calendar_page   import CalendarPage
 from ui.report_page     import ReportPage
 from ui.settings_page   import SettingsPage
 
@@ -64,6 +65,7 @@ class MainWindow(QMainWindow):
         self._account_mgr  = AccountManager()
         self._keyword_tool = KeywordTool()
         self._image_tool   = ImageTool()
+        self._calendar     = CalendarPage()
         self._report_page  = ReportPage()
         self._settings     = SettingsPage()
 
@@ -73,9 +75,12 @@ class MainWindow(QMainWindow):
         self._stack.addWidget(self._account_mgr)   # 3
         self._stack.addWidget(self._keyword_tool)  # 4
         self._stack.addWidget(self._image_tool)    # 5
-        self._stack.addWidget(self._report_page)   # 6
-        self._stack.addWidget(self._settings)      # 7
-        # 8+ : order_form, post_preview (동적 생성)
+        self._stack.addWidget(self._calendar)      # 6
+        self._stack.addWidget(self._report_page)   # 7
+        self._stack.addWidget(self._settings)      # 8
+        # 9+ : order_form, post_preview (동적 생성)
+
+        self._calendar.open_order.connect(self._open_order_form)
 
         # 시그널 연결
         self._order_list.open_order.connect(self._open_order_form)
@@ -122,6 +127,7 @@ class MainWindow(QMainWindow):
             ("accounts",   "👤",  "계정 관리"),
             ("keywords",   "🔍",  "키워드 분석"),
             ("images",     "🖼️",  "이미지 수집"),
+            ("calendar",   "📅",  "캘린더"),
             ("report",     "📄",  "월별 리포트"),
             ("settings",   "⚙️",  "설정"),
         ]
@@ -181,8 +187,9 @@ class MainWindow(QMainWindow):
             "accounts":  3,
             "keywords":  4,
             "images":    5,
-            "report":    6,
-            "settings":  7,
+            "calendar":  6,
+            "report":    7,
+            "settings":  8,
         }
 
         if key in page_map:
@@ -194,6 +201,8 @@ class MainWindow(QMainWindow):
                 self._order_list.refresh()
             elif key == "clients":
                 self._client_mgr.refresh()
+            elif key == "calendar":
+                self._calendar.refresh()
 
     # ── 동적 페이지 열기 ─────────────────────────────────────────
 
@@ -223,8 +232,8 @@ class MainWindow(QMainWindow):
         self._open_post_preview(order_id)
 
     def _remove_dynamic_pages(self):
-        """8번 이후 동적으로 추가된 페이지 제거."""
-        while self._stack.count() > 8:
+        """9번 이후 동적으로 추가된 페이지 제거."""
+        while self._stack.count() > 9:
             widget = self._stack.widget(5)
             self._stack.removeWidget(widget)
             widget.deleteLater()

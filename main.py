@@ -12,7 +12,8 @@ from ui.main_window import MainWindow
 
 
 def load_stylesheet(app: QApplication):
-    qss_path = Path(__file__).parent / "assets" / "style.qss"
+    from config import BUNDLE_DIR
+    qss_path = BUNDLE_DIR / "assets" / "style.qss"
     if qss_path.exists():
         app.setStyleSheet(qss_path.read_text(encoding="utf-8"))
 

@@ -10,8 +10,8 @@ dist/
 build/
 *.egg-info/
 
-# PyInstaller
-*.spec
+# PyInstaller (빌드 결과물만 제외, spec은 포함)
+# *.spec
 
 # DB (개인 업무 데이터)
 data/agency.db

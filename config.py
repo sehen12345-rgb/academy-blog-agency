@@ -1,10 +1,20 @@
 import os
+import sys
 from pathlib import Path
 from dotenv import load_dotenv
 
-load_dotenv()
+# PyInstaller로 빌드된 경우 실행파일 위치, 아니면 스크립트 위치
+if getattr(sys, "frozen", False):
+    # .exe 옆에 data/, .env 등 사용자 데이터 저장
+    BASE_DIR = Path(sys.executable).parent
+    # 번들 내부 리소스 경로 (assets 등)
+    BUNDLE_DIR = Path(sys._MEIPASS)
+else:
+    BASE_DIR = Path(__file__).parent
+    BUNDLE_DIR = BASE_DIR
 
-BASE_DIR = Path(__file__).parent
+load_dotenv(BASE_DIR / ".env")
+
 DATA_DIR = BASE_DIR / "data"
 COOKIES_DIR = DATA_DIR / "cookies"
 DB_PATH = DATA_DIR / "agency.db"

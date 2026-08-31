@@ -14,6 +14,7 @@ from PyQt6.QtWidgets import (
 import database as db
 from core.claude_client import GenerateThread
 from core.prompt_templates import OrderContext
+from core.quality_checker import analyze as quality_analyze
 from ui.widgets import SectionTitle, StatusBadge, HLine
 
 
@@ -155,6 +156,50 @@ class PostPreview(QWidget):
         self.btn_copy_text.setEnabled(False)
         ll.addWidget(self.btn_copy_text)
 
+        ll.addWidget(HLine())
+        ll.addWidget(SectionTitle("품질 검사"))
+
+        # 점수 + 등급 행
+        quality_row = QHBoxLayout()
+        self._quality_score_lbl = QLabel("—")
+        self._quality_score_lbl.setStyleSheet(
+            "font-size:28px; font-weight:bold; color:#B0B8C8;"
+        )
+        quality_row.addWidget(self._quality_score_lbl)
+
+        self._quality_grade_lbl = QLabel("")
+        self._quality_grade_lbl.setStyleSheet(
+            "font-size:22px; font-weight:bold; color:#B0B8C8; margin-left:6px;"
+        )
+        quality_row.addWidget(self._quality_grade_lbl)
+        quality_row.addStretch()
+
+        self._quality_check_btn = QPushButton("🔍 품질 검사")
+        self._quality_check_btn.setFixedHeight(28)
+        self._quality_check_btn.setStyleSheet(
+            "QPushButton { background:#4A90D9; color:white; border:none;"
+            " border-radius:5px; font-size:12px; padding:0 10px; }"
+            "QPushButton:hover { background:#357ABD; }"
+            "QPushButton:disabled { background:#B0B8C8; }"
+        )
+        self._quality_check_btn.setEnabled(False)
+        self._quality_check_btn.clicked.connect(self._run_quality_check)
+        quality_row.addWidget(self._quality_check_btn)
+        ll.addLayout(quality_row)
+
+        # 품질 리포트 텍스트
+        self._quality_report_lbl = QTextEdit()
+        self._quality_report_lbl.setReadOnly(True)
+        self._quality_report_lbl.setFixedHeight(110)
+        self._quality_report_lbl.setStyleSheet(
+            "QTextEdit { background:#F5F7FA; border:1px solid #E0E4EC;"
+            " border-radius:5px; font-size:11px; padding:6px; }"
+        )
+        self._quality_report_lbl.setPlaceholderText(
+            "글 생성 완료 후 [🔍 품질 검사] 버튼을 누르세요."
+        )
+        ll.addWidget(self._quality_report_lbl)
+
         # 발행 로그
         ll.addWidget(QLabel("발행 로그:", styleSheet="font-size:12px; color:#666; margin-top:6px;"))
         self.pub_log = QPlainTextEdit()
@@ -291,6 +336,7 @@ class PostPreview(QWidget):
         self._enable_copy_buttons(True)
         length = len(full_text)
         self.status_lbl.setText(f"✅ 생성 완료! ({length:,}자)")
+        self._run_quality_check()
 
     def _on_error(self, msg: str):
         self._reset_gen_ui()
@@ -376,6 +422,45 @@ class PostPreview(QWidget):
     def _enable_copy_buttons(self, enabled: bool):
         self.btn_copy_html.setEnabled(enabled)
         self.btn_copy_text.setEnabled(enabled)
+        self._quality_check_btn.setEnabled(enabled)
+
+    def _run_quality_check(self):
+        text = self.preview.toPlainText()
+        if not text.strip():
+            return
+        o = self._order or {}
+        report = quality_analyze(
+            text,
+            primary_keyword=o.get("primary_keyword", ""),
+            secondary_keywords=o.get("secondary_keywords", ""),
+        )
+
+        self._quality_score_lbl.setText(f"{report.score}점")
+        self._quality_score_lbl.setStyleSheet(
+            f"font-size:28px; font-weight:bold; color:{report.grade_color};"
+        )
+        self._quality_grade_lbl.setText(f"({report.grade}등급)")
+        self._quality_grade_lbl.setStyleSheet(
+            f"font-size:22px; font-weight:bold; color:{report.grade_color}; margin-left:6px;"
+        )
+
+        lines = [
+            f"📝 글자 수: {report.char_count:,}자  |  "
+            f"문단: {report.paragraph_count}개  |  "
+            f"이모지: {report.emoji_count}개",
+            f"🔑 키워드 '{o.get('primary_keyword','')}' {report.keyword_count}회 "
+            f"(밀도 {report.keyword_density:.1f}%)",
+        ]
+        if report.issues:
+            lines.append("")
+            lines.append("⚠️ 개선 필요:")
+            lines.extend(f"  · {i}" for i in report.issues)
+        if report.tips:
+            lines.append("")
+            lines.append("💡 팁:")
+            lines.extend(f"  · {t}" for t in report.tips[:3])
+
+        self._quality_report_lbl.setPlainText("\n".join(lines))
 
     def _update_char_count(self):
         n = len(self.preview.toPlainText())
